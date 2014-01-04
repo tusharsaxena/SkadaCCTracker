@@ -1,0 +1,1 @@
+Adds a Crowd Control Tracker mode and data collection to Skada.
