@@ -1,0 +1,4 @@
+package-as: SkadaCCTracker
+required-dependencies:
+	- skada
+license-output: LICENSE.txt
