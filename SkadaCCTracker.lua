@@ -26,7 +26,7 @@ local WoW5 = CLIENT_VERSION > 50000
 
 ---------------------------------------
 local function logCcCountDone(set, cc)
----------------------------------------
+	---------------------------------------
 
 	local player = Skada:get_player(set, cc.srcGUID, cc.srcName)
 
@@ -34,37 +34,36 @@ local function logCcCountDone(set, cc)
 		player.ccDoneCount = player.ccDoneCount + 1
 
 		if not player.ccDoneSpells[cc.spellName] then
-			player.ccDoneSpells[cc.spellName] = {id = cc.spellId, count=0, targets={}}
+			player.ccDoneSpells[cc.spellName] = { id = cc.spellId, count = 0, targets = {} }
 		end
-		
+
 		player.ccDoneSpells[cc.spellName].count = player.ccDoneSpells[cc.spellName].count + 1
 
 		if not player.ccDoneSpells[cc.spellName].targets[cc.dstName] then
-			player.ccDoneSpells[cc.spellName].targets[cc.dstName] = {id = cc.dstGUID, count=0}
+			player.ccDoneSpells[cc.spellName].targets[cc.dstName] = { id = cc.dstGUID, count = 0 }
 		end
-		
+
 		player.ccDoneSpells[cc.spellName].targets[cc.dstName].count = player.ccDoneSpells[cc.spellName].targets[cc.dstName].count + 1
 
 		if not player.ccDoneTargets[cc.dstName] then
-			player.ccDoneTargets[cc.dstName] = {id = cc.dstGUID, count=0, spells={}}
+			player.ccDoneTargets[cc.dstName] = { id = cc.dstGUID, count = 0, spells = {} }
 		end
-		
+
 		player.ccDoneTargets[cc.dstName].count = player.ccDoneTargets[cc.dstName].count + 1
 
 		if not player.ccDoneTargets[cc.dstName].spells[cc.spellName] then
-			player.ccDoneTargets[cc.dstName].spells[cc.spellName] = {id = cc.spellId, count=0}
+			player.ccDoneTargets[cc.dstName].spells[cc.spellName] = { id = cc.spellId, count = 0 }
 		end
-		
+
 		player.ccDoneTargets[cc.dstName].spells[cc.spellName].count = player.ccDoneTargets[cc.dstName].spells[cc.spellName].count + 1
-		
+
 		set.ccDoneCount = set.ccDoneCount + 1
 	end
-
 end
 
 ---------------------------------------
 local function SpellAuraAppliedDone(timestamp, eventtype, srcGUID, srcName, srcFlags, dstGUID, dstName, dstFlags, ...)
----------------------------------------
+	---------------------------------------
 
 	local spellId, spellName, spellSchool, auraType, extraSpellId, extraSpellName, extraSchool
 
@@ -75,8 +74,8 @@ local function SpellAuraAppliedDone(timestamp, eventtype, srcGUID, srcName, srcF
 	end
 
 	if SkadaCCId[spellId] then
-		srcGUID,srcName = Skada:FixMyPets(srcGUID, srcName)
-		dstGUID,dstName = Skada:FixMyPets(dstGUID, dstName)
+		srcGUID, srcName = Skada:FixMyPets(srcGUID, srcName)
+		dstGUID, dstName = Skada:FixMyPets(dstGUID, dstName)
 		local cc = {}
 		cc.srcGUID = srcGUID
 		cc.srcName = srcName
@@ -88,16 +87,15 @@ local function SpellAuraAppliedDone(timestamp, eventtype, srcGUID, srcName, srcF
 		logCcCountDone(Skada.current, cc)
 		logCcCountDone(Skada.total, cc)
 	end
-
 end
 
 ---------------------------------------
 function mod_done_general:Update(win, set)
----------------------------------------
+	---------------------------------------
 
 	local max = 0
 	local nr = 1
-	
+
 	for i, player in ipairs(set.players) do
 		if player.ccDoneCount > 0 then
 			local d = win.dataset[nr] or {}
@@ -115,32 +113,30 @@ function mod_done_general:Update(win, set)
 	end
 
 	win.metadata.maxvalue = max
-
 end
 
 ---------------------------------------
 function mod_done_player:Enter(win, id, label)
----------------------------------------
+	---------------------------------------
 
 	local player = Skada:find_player(win:get_selected_set(), id)
-	
+
 	if player then
 		mod_done_player.playerid = id
-		mod_done_player.title = player.name.." "..L["LOCALE_MOD_DONE_SPELLS"]
+		mod_done_player.title = player.name .. " " .. L["LOCALE_MOD_DONE_SPELLS"]
 	end
-
 end
 
 ---------------------------------------
 function mod_done_player:Update(win, set)
----------------------------------------
+	---------------------------------------
 
-	local player = Skada:find_player(set, self.playerid)	
-	
+	local player = Skada:find_player(set, self.playerid)
+
 	local max = 0
 	local nr = 1
-	
-	if player then		
+
+	if player then
 		for spellname, spell in pairs(player.ccDoneSpells) do
 			local d = win.dataset[nr] or {}
 			win.dataset[nr] = d
@@ -158,25 +154,23 @@ function mod_done_player:Update(win, set)
 	end
 
 	win.metadata.maxvalue = max
-
 end
 
 ---------------------------------------
 function mod_done_player_spell:Enter(win, id, label)
----------------------------------------
+	---------------------------------------
 
 	local player = Skada:find_player(win:get_selected_set(), mod_done_player.playerid)
-	
-	mod_done_player_spell.spellName = label
-	mod_done_player_spell.title = player.name.." "..L["LOCALE_MOD_DONE_GENERAL"].." <"..label.."> "..L["LOCALE_TARGETS"]
 
+	mod_done_player_spell.spellName = label
+	mod_done_player_spell.title = player.name .. " " .. L["LOCALE_MOD_DONE_GENERAL"] .. " <" .. label .. "> " .. L["LOCALE_TARGETS"]
 end
 
 ---------------------------------------
 function mod_done_player_spell:Update(win, set)
----------------------------------------
+	---------------------------------------
 
-	local player = Skada:find_player(set,mod_done_player.playerid)
+	local player = Skada:find_player(set, mod_done_player.playerid)
 
 	local max = 0
 	local nr = 1
@@ -202,28 +196,26 @@ function mod_done_player_spell:Update(win, set)
 	end
 
 	win.metadata.maxvalue = max
-
 end
 
 ---------------------------------------
 function mod_done_spell:Enter(win, id, label)
----------------------------------------
+	---------------------------------------
 
 	local player = Skada:find_player(win:get_selected_set(), id)
 
 	if player then
 		mod_done_spell.playerid = id
-		mod_done_spell.title = player.name.." "..L["LOCALE_MOD_DONE_TARGETS"]
+		mod_done_spell.title = player.name .. " " .. L["LOCALE_MOD_DONE_TARGETS"]
 	end
-
 end
 
 ---------------------------------------
 function mod_done_spell:Update(win, set)
----------------------------------------
+	---------------------------------------
 
 	local player = Skada:find_player(set, self.playerid)
-		
+
 	local max = 0
 	local nr = 1
 
@@ -241,32 +233,30 @@ function mod_done_spell:Update(win, set)
 			nr = nr + 1
 		end
 	end
-	
+
 
 	win.metadata.maxvalue = max
-
 end
 
 ---------------------------------------
 function mod_done_spell_player:Enter(win, id, label)
----------------------------------------
+	---------------------------------------
 
 	local player = Skada:find_player(win:get_selected_set(), mod_done_player.playerid)
-	
-	mod_done_spell_player.targetName = label
-	mod_done_spell_player.title = player.name.." "..L["LOCALE_MOD_DONE_GENERAL"].." <"..label.."> "..L["LOCALE_SPELLS"]
 
+	mod_done_spell_player.targetName = label
+	mod_done_spell_player.title = player.name .. " " .. L["LOCALE_MOD_DONE_GENERAL"] .. " <" .. label .. "> " .. L["LOCALE_SPELLS"]
 end
 
 ---------------------------------------
 function mod_done_spell_player:Update(win, set)
----------------------------------------
+	---------------------------------------
 
-	local player = Skada:find_player(set,mod_done_player.playerid)
+	local player = Skada:find_player(set, mod_done_player.playerid)
 
 	local max = 0
 	local nr = 1
-	
+
 	if player then
 		local target = self.targetName
 		if target then
@@ -289,69 +279,63 @@ function mod_done_spell_player:Update(win, set)
 	end
 
 	win.metadata.maxvalue = max
-
 end
 
 ---------------------------------------
 function mod_done_general:OnEnable()
----------------------------------------
+	---------------------------------------
 
-	mod_done_general.metadata =		{click1 = mod_done_player, click2 = mod_done_spell, showspots = true}
-	
-	mod_done_player.metadata =		{click1 = mod_done_player_spell}
-	mod_done_player_spell.metadata =	{}
-	
-	mod_done_spell.metadata =		{click1 = mod_done_spell_player}
-	mod_done_spell_player.metadata =	{}
+	mod_done_general.metadata = { click1 = mod_done_player, click2 = mod_done_spell, showspots = true }
 
-	Skada:RegisterForCL(SpellAuraAppliedDone, 'SPELL_AURA_APPLIED', {src_is_interesting = true})
-	Skada:RegisterForCL(SpellAuraAppliedDone, 'SPELL_AURA_REFRESH', {src_is_interesting = true})
+	mod_done_player.metadata = { click1 = mod_done_player_spell }
+	mod_done_player_spell.metadata = {}
+
+	mod_done_spell.metadata = { click1 = mod_done_spell_player }
+	mod_done_spell_player.metadata = {}
+
+	Skada:RegisterForCL(SpellAuraAppliedDone, 'SPELL_AURA_APPLIED', { src_is_interesting = true })
+	Skada:RegisterForCL(SpellAuraAppliedDone, 'SPELL_AURA_REFRESH', { src_is_interesting = true })
 
 	Skada:AddMode(self)
-	
 end
 
 ---------------------------------------
 function mod_done_general:OnDisable()
----------------------------------------
+	---------------------------------------
 
 	Skada:RemoveMode(self)
-
 end
 
 ---------------------------------------
 function mod_done_general:GetSetSummary(set)
----------------------------------------
+	---------------------------------------
 
 	return set.ccDoneCount
-
 end
 
 ---------------------------------------
 function mod_done_general:AddPlayerAttributes(player)
----------------------------------------
+	---------------------------------------
 
 	if not player.ccDoneCount then
 		player.ccDoneCount = 0
 		player.ccDoneSpells = {}
 		player.ccDoneTargets = {}
 	end
-
 end
 
 ---------------------------------------
 function mod_done_general:AddSetAttributes(set)
----------------------------------------
+	---------------------------------------
 
 	if not set.ccDoneCount then
 		set.ccDoneCount = 0
 	end
-
 end
 
 ---------------------------------------
 local function logCcCountTaken(set, cc)
----------------------------------------
+	---------------------------------------
 
 	local player = Skada:get_player(set, cc.srcGUID, cc.srcName)
 
@@ -359,37 +343,36 @@ local function logCcCountTaken(set, cc)
 		player.ccTakenCount = player.ccTakenCount + 1
 
 		if not player.ccTakenSpells[cc.spellName] then
-			player.ccTakenSpells[cc.spellName] = {id = cc.spellId, count=0, targets={}}
+			player.ccTakenSpells[cc.spellName] = { id = cc.spellId, count = 0, targets = {} }
 		end
-		
+
 		player.ccTakenSpells[cc.spellName].count = player.ccTakenSpells[cc.spellName].count + 1
 
 		if not player.ccTakenSpells[cc.spellName].targets[cc.dstName] then
-			player.ccTakenSpells[cc.spellName].targets[cc.dstName] = {id = cc.dstGUID, count=0}
+			player.ccTakenSpells[cc.spellName].targets[cc.dstName] = { id = cc.dstGUID, count = 0 }
 		end
-		
+
 		player.ccTakenSpells[cc.spellName].targets[cc.dstName].count = player.ccTakenSpells[cc.spellName].targets[cc.dstName].count + 1
 
 		if not player.ccTakenTargets[cc.dstName] then
-			player.ccTakenTargets[cc.dstName] = {id = cc.dstGUID, count=0, spells={}}
+			player.ccTakenTargets[cc.dstName] = { id = cc.dstGUID, count = 0, spells = {} }
 		end
-		
+
 		player.ccTakenTargets[cc.dstName].count = player.ccTakenTargets[cc.dstName].count + 1
 
 		if not player.ccTakenTargets[cc.dstName].spells[cc.spellName] then
-			player.ccTakenTargets[cc.dstName].spells[cc.spellName] = {id = cc.spellId, count=0}
+			player.ccTakenTargets[cc.dstName].spells[cc.spellName] = { id = cc.spellId, count = 0 }
 		end
-		
+
 		player.ccTakenTargets[cc.dstName].spells[cc.spellName].count = player.ccTakenTargets[cc.dstName].spells[cc.spellName].count + 1
-		
+
 		set.ccTakenCount = set.ccTakenCount + 1
 	end
-
 end
 
 ---------------------------------------
 local function SpellAuraAppliedTaken(timestamp, eventtype, srcGUID, srcName, srcFlags, dstGUID, dstName, dstFlags, ...)
----------------------------------------
+	---------------------------------------
 
 	local spellId, spellName, spellSchool, auraType, extraSpellId, extraSpellName, extraSchool
 
@@ -400,8 +383,8 @@ local function SpellAuraAppliedTaken(timestamp, eventtype, srcGUID, srcName, src
 	end
 
 	if SkadaCCId[spellId] then
-		srcGUID,srcName = Skada:FixMyPets(srcGUID, srcName)
-		dstGUID,dstName = Skada:FixMyPets(dstGUID, dstName)
+		srcGUID, srcName = Skada:FixMyPets(srcGUID, srcName)
+		dstGUID, dstName = Skada:FixMyPets(dstGUID, dstName)
 		local cc = {}
 		cc.srcGUID = dstGUID
 		cc.srcName = dstName
@@ -413,16 +396,15 @@ local function SpellAuraAppliedTaken(timestamp, eventtype, srcGUID, srcName, src
 		logCcCountTaken(Skada.current, cc)
 		logCcCountTaken(Skada.total, cc)
 	end
-
 end
 
 ---------------------------------------
 function mod_taken_general:Update(win, set)
----------------------------------------
+	---------------------------------------
 
 	local max = 0
 	local nr = 1
-	
+
 	for i, player in ipairs(set.players) do
 		if player.ccTakenCount > 0 then
 			local d = win.dataset[nr] or {}
@@ -440,32 +422,30 @@ function mod_taken_general:Update(win, set)
 	end
 
 	win.metadata.maxvalue = max
-
 end
 
 ---------------------------------------
 function mod_taken_player:Enter(win, id, label)
----------------------------------------
+	---------------------------------------
 
 	local player = Skada:find_player(win:get_selected_set(), id)
-	
+
 	if player then
 		mod_taken_player.playerid = id
-		mod_taken_player.title = player.name.." "..L["LOCALE_MOD_TAKEN_SPELLS"]
+		mod_taken_player.title = player.name .. " " .. L["LOCALE_MOD_TAKEN_SPELLS"]
 	end
-
 end
 
 ---------------------------------------
 function mod_taken_player:Update(win, set)
----------------------------------------
+	---------------------------------------
 
-	local player = Skada:find_player(set, self.playerid)	
-	
+	local player = Skada:find_player(set, self.playerid)
+
 	local max = 0
 	local nr = 1
-	
-	if player then		
+
+	if player then
 		for spellname, spell in pairs(player.ccTakenSpells) do
 			local d = win.dataset[nr] or {}
 			win.dataset[nr] = d
@@ -483,25 +463,23 @@ function mod_taken_player:Update(win, set)
 	end
 
 	win.metadata.maxvalue = max
-
 end
 
 ---------------------------------------
 function mod_taken_player_spell:Enter(win, id, label)
----------------------------------------
+	---------------------------------------
 
 	local player = Skada:find_player(win:get_selected_set(), mod_taken_player.playerid)
-	
-	mod_taken_player_spell.spellName = label
-	mod_taken_player_spell.title = player.name.." "..L["LOCALE_MOD_TAKEN_GENERAL"].." <"..label.."> "..L["LOCALE_SOURCES"]
 
+	mod_taken_player_spell.spellName = label
+	mod_taken_player_spell.title = player.name .. " " .. L["LOCALE_MOD_TAKEN_GENERAL"] .. " <" .. label .. "> " .. L["LOCALE_SOURCES"]
 end
 
 ---------------------------------------
 function mod_taken_player_spell:Update(win, set)
----------------------------------------
+	---------------------------------------
 
-	local player = Skada:find_player(set,mod_taken_player.playerid)
+	local player = Skada:find_player(set, mod_taken_player.playerid)
 
 	local max = 0
 	local nr = 1
@@ -527,28 +505,26 @@ function mod_taken_player_spell:Update(win, set)
 	end
 
 	win.metadata.maxvalue = max
-
 end
 
 ---------------------------------------
 function mod_taken_spell:Enter(win, id, label)
----------------------------------------
+	---------------------------------------
 
 	local player = Skada:find_player(win:get_selected_set(), id)
 
 	if player then
 		mod_taken_spell.playerid = id
-		mod_taken_spell.title = player.name.." "..L["LOCALE_MOD_TAKEN_SOURCES"]
+		mod_taken_spell.title = player.name .. " " .. L["LOCALE_MOD_TAKEN_SOURCES"]
 	end
-
 end
 
 ---------------------------------------
 function mod_taken_spell:Update(win, set)
----------------------------------------
+	---------------------------------------
 
 	local player = Skada:find_player(set, self.playerid)
-		
+
 	local max = 0
 	local nr = 1
 
@@ -566,32 +542,30 @@ function mod_taken_spell:Update(win, set)
 			nr = nr + 1
 		end
 	end
-	
+
 
 	win.metadata.maxvalue = max
-
 end
 
 ---------------------------------------
 function mod_taken_spell_player:Enter(win, id, label)
----------------------------------------
+	---------------------------------------
 
 	local player = Skada:find_player(win:get_selected_set(), mod_taken_player.playerid)
-	
-	mod_taken_spell_player.targetName = label
-	mod_taken_spell_player.title = player.name.." "..L["LOCALE_MOD_TAKEN_GENERAL"].." <"..label.."> "..L["LOCALE_SPELLS"]
 
+	mod_taken_spell_player.targetName = label
+	mod_taken_spell_player.title = player.name .. " " .. L["LOCALE_MOD_TAKEN_GENERAL"] .. " <" .. label .. "> " .. L["LOCALE_SPELLS"]
 end
 
 ---------------------------------------
 function mod_taken_spell_player:Update(win, set)
----------------------------------------
+	---------------------------------------
 
-	local player = Skada:find_player(set,mod_taken_player.playerid)
+	local player = Skada:find_player(set, mod_taken_player.playerid)
 
 	local max = 0
 	local nr = 1
-	
+
 	if player then
 		local target = self.targetName
 		if target then
@@ -614,62 +588,56 @@ function mod_taken_spell_player:Update(win, set)
 	end
 
 	win.metadata.maxvalue = max
-
 end
 
 ---------------------------------------
 function mod_taken_general:OnEnable()
----------------------------------------
+	---------------------------------------
 
-	mod_taken_general.metadata =		{click1 = mod_taken_player, click2 = mod_taken_spell, showspots = true}
-	
-	mod_taken_player.metadata =		{click1 = mod_taken_player_spell}
-	mod_taken_player_spell.metadata =	{}
-	
-	mod_taken_spell.metadata =		{click1 = mod_taken_spell_player}
-	mod_taken_spell_player.metadata =	{}
+	mod_taken_general.metadata = { click1 = mod_taken_player, click2 = mod_taken_spell, showspots = true }
 
-	Skada:RegisterForCL(SpellAuraAppliedTaken, 'SPELL_AURA_APPLIED', {dst_is_interesting = true})
-	Skada:RegisterForCL(SpellAuraAppliedTaken, 'SPELL_AURA_REFRESH', {dst_is_interesting = true})
+	mod_taken_player.metadata = { click1 = mod_taken_player_spell }
+	mod_taken_player_spell.metadata = {}
+
+	mod_taken_spell.metadata = { click1 = mod_taken_spell_player }
+	mod_taken_spell_player.metadata = {}
+
+	Skada:RegisterForCL(SpellAuraAppliedTaken, 'SPELL_AURA_APPLIED', { dst_is_interesting = true })
+	Skada:RegisterForCL(SpellAuraAppliedTaken, 'SPELL_AURA_REFRESH', { dst_is_interesting = true })
 
 	Skada:AddMode(self)
-	
 end
 
 ---------------------------------------
 function mod_taken_general:OnDisable()
----------------------------------------
+	---------------------------------------
 
 	Skada:RemoveMode(self)
-
 end
 
 ---------------------------------------
 function mod_taken_general:GetSetSummary(set)
----------------------------------------
+	---------------------------------------
 
 	return set.ccTakenCount
-
 end
 
 ---------------------------------------
 function mod_taken_general:AddPlayerAttributes(player)
----------------------------------------
+	---------------------------------------
 
 	if not player.ccTakenCount then
 		player.ccTakenCount = 0
 		player.ccTakenSpells = {}
 		player.ccTakenTargets = {}
 	end
-
 end
 
 ---------------------------------------
 function mod_taken_general:AddSetAttributes(set)
----------------------------------------
+	---------------------------------------
 
 	if not set.ccTakenCount then
 		set.ccTakenCount = 0
 	end
-
 end
