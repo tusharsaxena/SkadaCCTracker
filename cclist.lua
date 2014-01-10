@@ -1,8 +1,13 @@
 ---------------------------------------
--- CC spell IDs. Shamelessly stolen from RecountCC!
+-- Globals
 ---------------------------------------
 
 local addonName, vars = ...
+
+---------------------------------------
+-- CC spell IDs. Shamelessly stolen from RecountCC!
+---------------------------------------
+
 vars.SkadaCCId = {
 	-- Death Knight
 	[47476] = true, -- Strangulate

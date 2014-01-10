@@ -178,7 +178,7 @@ function mod_done_player_spell:Update(win, set)
 	if player then
 		local spell = self.spellName
 		if spell then
-			targets = player.ccDoneSpells[spell].targets
+			local targets = player.ccDoneSpells[spell].targets
 			for targetName, target in pairs(targets) do
 
 				local d = win.dataset[nr] or {}
@@ -260,7 +260,7 @@ function mod_done_spell_player:Update(win, set)
 	if player then
 		local target = self.targetName
 		if target then
-			spells = player.ccDoneTargets[target].spells
+			local spells = player.ccDoneTargets[target].spells
 			for spellname, spell in pairs(spells) do
 				local d = win.dataset[nr] or {}
 				win.dataset[nr] = d
@@ -487,7 +487,7 @@ function mod_taken_player_spell:Update(win, set)
 	if player then
 		local spell = self.spellName
 		if spell then
-			targets = player.ccTakenSpells[spell].targets
+			local targets = player.ccTakenSpells[spell].targets
 			for targetName, target in pairs(targets) do
 
 				local d = win.dataset[nr] or {}
@@ -569,7 +569,7 @@ function mod_taken_spell_player:Update(win, set)
 	if player then
 		local target = self.targetName
 		if target then
-			spells = player.ccTakenTargets[target].spells
+			local spells = player.ccTakenTargets[target].spells
 			for spellname, spell in pairs(spells) do
 				local d = win.dataset[nr] or {}
 				win.dataset[nr] = d

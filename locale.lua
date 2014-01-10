@@ -1,6 +1,6 @@
--- my custom locale file - more streamlined than AceLocale and no lib dependency
--- To help with missing translations please go here:
--- http://www.wowace.com/addons/skadacctracker/localization/
+---------------------------------------
+-- Globals
+---------------------------------------
 
 local addonName, vars = ...
 local Ld, La = {}, {}
