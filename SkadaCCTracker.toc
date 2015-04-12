@@ -1,4 +1,4 @@
-## Interface: 50400
+## Interface: 60100
 ## Title: Skada |r[|caaedc99fCC Tracker|r]
 ## Notes: Adds a Crowd Control Tracker mode and data collection to Skada.
 ## Author: aDd1kTeD2Ka0s
